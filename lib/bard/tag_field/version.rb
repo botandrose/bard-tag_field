@@ -2,6 +2,6 @@
 
 module Bard
   module TagField
-    VERSION = "0.8.1"
+    VERSION = "0.8.2"
   end
 end
