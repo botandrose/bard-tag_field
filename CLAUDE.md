@@ -11,7 +11,7 @@ This is a Rails form helper gem that provides `tag_field` for creating interacti
 - `lib/bard/tag_field/field.rb` - Core field rendering logic, extends `ActionView::Helpers::Tags::TextField`
 - `lib/bard/tag_field.rb` - Rails Engine that auto-registers the form builder and precompiles JavaScript assets
 - `input-tag/` - The @botandrose/input-tag custom element source (standalone package)
-- `app/assets/javascripts/input-tag.js` - Symlink to `input-tag/dist/input-tag.js` for Rails asset pipeline
+- `app/assets/javascripts/input-tag.js` - Committed copy of `input-tag/dist/input-tag.js` for the Rails asset pipeline, refreshed by `rake build_js`
 
 ## Development Commands
 
@@ -100,10 +100,10 @@ The `input-tag/` directory contains the standalone @botandrose/input-tag custom 
 1. Source: `input-tag/src/input-tag.js`
 2. Build: `cd input-tag && bun run build` runs Rollup
 3. Output: `input-tag/dist/input-tag.js` (bundled with dependencies)
-4. Symlink: `app/assets/javascripts/input-tag.js` -> `../../../input-tag/dist/input-tag.js`
+4. Copy: `app/assets/javascripts/input-tag.js` is a committed copy of the build, not a symlink (`dist/` is gitignored)
 5. The Engine precompiles this asset (lib/bard/tag_field.rb:11)
 
-**Important:** Run `cd input-tag && bun run build` after making changes to input-tag source.
+**Important:** Run `bundle exec rake build_js` after changing input-tag source; it builds and refreshes the copy, which is what the Rails app serves. Commit the copy with the source change.
 
 ## Multi-Rails Version Support
 
