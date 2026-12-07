@@ -53,8 +53,13 @@ When "I remove {string} from the {string} tag field" do |value, field|
 end
 
 Then "I should see the following {string} tag field:" do |field, table|
-  tags = input_tag_value(find_input_tag_field(field))
-  table.diff! [tags]
+  field = find_input_tag_field(field)
+  expected = table.raw
+  errors = page.driver.invalid_element_errors + [Cucumber::MultilineArgument::DataTable::Different]
+  field.synchronize Capybara.default_max_wait_time, errors: errors do
+    # A failed diff! marks the table's cells as missing for good, so diff a fresh table each try
+    Cucumber::MultilineArgument::DataTable.from(expected).diff! [input_tag_value(field)]
+  end
 end
 
 Then "I should see an empty {string} tag field" do |field|

@@ -14,6 +14,18 @@ Given "I am on the new courses item page with courses {string}" do |courses|
   visit "/courses_items/new?course_ids[]=#{courses.split(", ").join("&course_ids[]=")}"
 end
 
+When "{string} is added to the {string} tag field after a moment" do |tag, field|
+  execute_script <<~JS, find_input_tag_field(field)
+    const field = arguments[0]
+    setTimeout(() => {
+      const option = document.createElement("tag-option")
+      option.setAttribute("value", #{tag.to_json})
+      option.textContent = #{tag.to_json}
+      field.appendChild(option)
+    }, 500)
+  JS
+end
+
 When "I fill in the following:" do |table|
   table.fill_in!
 end

@@ -9,6 +9,12 @@ Feature: Tag field basic functionality
     Then I should see the following "Tags" tag field:
       | ruby | rails |
 
+  Scenario: Waiting for a tag that arrives after the page renders
+    Given I am on the new item page with tags "ruby"
+    When "rails" is added to the "Tags" tag field after a moment
+    Then I should see the following "Tags" tag field:
+      | ruby | rails |
+
   Scenario: Submitting a tag field with existing tags
     Given I am on the new item page with tags "ruby, rails"
     When I press "Save"
