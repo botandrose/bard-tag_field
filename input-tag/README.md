@@ -64,7 +64,7 @@ Then use it in your HTML:
 
 ### Events
 
-- `change`: Fired when tag values change
+- `change`: Fired when tag values change through the UI or the API, but not when the `<tag-option>` children change in the markup (e.g. a Turbo morph), just as a native input fires none when script sets its value
 - `update`: Fired when individual tags are added/removed with detail `{tag, isNew}`
 
 ### Methods

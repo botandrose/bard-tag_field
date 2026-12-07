@@ -335,10 +335,7 @@ class InputTag extends HTMLElement {
     }
 
     if(this.initialized && !this.suppressEvents && JSON.stringify(oldValues) !== JSON.stringify(values)) {
-      this.dispatchEvent(new CustomEvent("change", {
-        bubbles: true,
-        composed: true,
-      }));
+      this._dispatchChange()
     }
   }
 
@@ -532,6 +529,9 @@ class InputTag extends HTMLElement {
         tagOption.setAttribute('value', item.value)
         tagOption.textContent = item.label
         this.appendChild(tagOption)
+        // The observer treats a new tag-option as markup and stays quiet, but a pick is a person's edit.
+        this.processTagOptions()
+        this._dispatchChange()
 
         // Clear input
         this._taggleInputTarget.value = ''
@@ -692,11 +692,15 @@ class InputTag extends HTMLElement {
     this._setFormValue(values);
 
     if(this.initialized && !this.suppressEvents && JSON.stringify(oldValues) !== JSON.stringify(values)) {
-      this.dispatchEvent(new CustomEvent("change", {
-        bubbles: true,
-        composed: true,
-      }));
+      this._dispatchChange()
     }
+  }
+
+  _dispatchChange() {
+    this.dispatchEvent(new CustomEvent("change", {
+      bubbles: true,
+      composed: true,
+    }));
   }
 
   // Public API methods
@@ -908,23 +912,15 @@ class InputTag extends HTMLElement {
     this.processTagOptions();
   }
 
+  // Like a native input whose value is set by script, markup changes (a Turbo morph, say) fire no change event.
   updateValue() {
     if (!this._taggle) return;
 
     // Update the internal value to match taggle state
-    const values = this._taggle.getTagValues();
-    const oldValues = this._internals.value;
-    this._setFormValue(values);
+    this._setFormValue(this._taggle.getTagValues());
 
     // Check validity after updating
     this.checkRequired();
-
-    if(this.initialized && !this.suppressEvents && JSON.stringify(oldValues) !== JSON.stringify(values)) {
-      this.dispatchEvent(new CustomEvent("change", {
-        bubbles: true,
-        composed: true,
-      }));
-    }
   }
 }
 customElements.define("input-tag", InputTag);

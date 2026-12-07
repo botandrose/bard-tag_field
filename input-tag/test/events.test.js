@@ -5,6 +5,8 @@ import {
   setupGlobalTestHooks,
   setupInputTag,
   waitForUpdate,
+  simulateInput,
+  simulateUserAddTag,
   expectEventToFire,
   simulateFocus,
   simulateBlur,
@@ -141,6 +143,84 @@ describe('Events', () => {
       await waitForUpdate()
 
       expect(changeEventFired).to.be.false
+    })
+  })
+
+  describe('Change Events from People and Markup', () => {
+    it('should fire change event when a person types a tag', async () => {
+      const inputTag = await setupInputTag('<input-tag name="tags" multiple></input-tag>')
+      const change = spy()
+      inputTag.addEventListener('change', change)
+
+      await simulateUserAddTag(inputTag, 'typed')
+
+      expect(inputTag.value).to.deep.equal(['typed'])
+      expect(change.calledOnce).to.be.true
+    })
+
+    it('should fire change event when a person removes a tag', async () => {
+      const inputTag = await setupInputTag(`
+        <input-tag name="tags" multiple>
+          <tag-option value="remove-me">Remove Me</tag-option>
+        </input-tag>
+      `)
+      const change = spy()
+      inputTag.addEventListener('change', change)
+
+      clickTagRemoveButton(getTagElements(inputTag)[0])
+      await waitForUpdate()
+
+      expect(inputTag.value).to.deep.equal([])
+      expect(change.calledOnce).to.be.true
+    })
+
+    it('should fire change event when a person picks a tag from autocomplete', async () => {
+      const inputTag = await setupInputTag(`
+        <input-tag name="tags" multiple list="suggestions"></input-tag>
+        <datalist id="suggestions"><option value="design">Design</option></datalist>
+      `)
+      const change = spy()
+      inputTag.addEventListener('change', change)
+
+      await simulateInput(inputTag._taggleInputTarget, 'des')
+      inputTag.autocompleteContainerTarget.querySelector('.ui-menu-item').click()
+      await waitForUpdate()
+
+      expect(inputTag.value).to.deep.equal(['design'])
+      expect(change.calledOnce).to.be.true
+    })
+
+    it('should not fire change event when tag-options are added to the markup', async () => {
+      const inputTag = await setupInputTag(`
+        <input-tag name="tags" multiple>
+          <tag-option value="first">First</tag-option>
+        </input-tag>
+      `)
+      const change = spy()
+      inputTag.addEventListener('change', change)
+
+      inputTag.insertAdjacentHTML('beforeend', '<tag-option value="second">Second</tag-option>')
+      await waitForUpdate()
+
+      expect(inputTag.value).to.deep.equal(['first', 'second'])
+      expect(change.called).to.be.false
+    })
+
+    it('should not fire change event when tag-options are removed from the markup', async () => {
+      const inputTag = await setupInputTag(`
+        <input-tag name="tags" multiple>
+          <tag-option value="first">First</tag-option>
+          <tag-option value="second">Second</tag-option>
+        </input-tag>
+      `)
+      const change = spy()
+      inputTag.addEventListener('change', change)
+
+      getTagElements(inputTag)[0].remove()
+      await waitForUpdate()
+
+      expect(inputTag.value).to.deep.equal(['second'])
+      expect(change.called).to.be.false
     })
   })
 
